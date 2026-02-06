@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Her Şeyi Bilen Okuyucunun Bakış Açısı</title>
+    <style>
+        :root { --bg: #0b0e14; --card: #1a1e26; --accent: #3498db; --text: #d1d1d1; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        
+        /* Hamburger Menü */
+        .menu-btn { position: fixed; top: 15px; left: 15px; font-size: 24px; background: var(--card); color: var(--accent); border: 1px solid #333; padding: 8px 12px; border-radius: 8px; cursor: pointer; z-index: 2000; }
+        .sidebar { position: fixed; top: 0; left: -280px; width: 260px; height: 100%; background: var(--card); z-index: 2001; transition: 0.4s ease; padding: 60px 20px; box-shadow: 5px 0 15px rgba(0,0,0,0.5); }
+        .sidebar.active { left: 0; }
+        .menu-item { padding: 15px 0; color: #fff; cursor: pointer; border-bottom: 1px solid #222; font-size: 0.95rem; }
+        .menu-item:hover { color: var(--accent); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; z-index: 1500; }
+        .overlay.active { display: block; }
+
+        .container { max-width: 1000px; margin: auto; text-align: center; padding: 80px 15px; }
+        h1 { color: var(--accent); font-size: clamp(1.2rem, 5vw, 1.8rem); margin-bottom: 5px; letter-spacing: 1px; }
+        #ai-log { font-size: 0.8rem; color: #2ecc71; margin-bottom: 30px; font-family: monospace; }
+        
+        .chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .chapter-card { background: var(--card); padding: 20px; border-radius: 12px; text-decoration: none; color: var(--text); border: 1px solid #222; transition: 0.3s; text-align: left; display: block; }
+        .chapter-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .chapter-card span { font-size: 0.7rem; color: var(--accent); font-weight: bold; }
+        .chapter-card strong { display: block; margin-top: 5px; font-size: 1.05rem; }
+    </style>
+</head>
+<body>
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+    <div id="sidebar" class="sidebar">
+        <h3 style="color:var(--accent); margin-bottom:20px; font-size: 1.2rem;">MENÜ</h3>
+        <div class="menu-item" onclick="bakim()">👤 Profil</div>
+        <div class="menu-item" onclick="bakim()">⭐ Favoriler</div>
+        <div class="menu-item" onclick="bakim()">⚙️ Ayarlar</div>
+        <div class="menu-item" onclick="bakim()">💬 Topluluk</div>
+    </div>
+
+    <div class="container">
+        <h1>HER ŞEYİ BİLEN OKUYUCUNUN BAKIŞ AÇISI</h1>
+        <div id="ai-log">[Bölümler taranıyor...]</div>
+        <div id="chapter-list" class="chapter-grid"></div>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+        function bakim() { alert("Bu özellik şu an bakımda!"); }
+
+        async function init() {
+            const log = document.getElementById('ai-log');
+            const list = document.getElementById('chapter-list');
+            try {
+                const res = await fetch('bolumler.json?v=' + Date.now());
+                if(!res.ok) throw "Bölüm listesi yüklenemedi.";
+                const names = await res.json();
+                const keys = Object.keys(names).map(Number).sort((a,b) => a-b);
+                
+                if(keys.length === 0) {
+                    log.innerText = "[Sistem]: Henüz yüklenmiş bölüm yok.";
+                    return;
+                }
+
+                list.innerHTML = keys.map(num => `
+                    <a href="oku.html?b=${num}" class="chapter-card">
+                        <span>BÖLÜM ${num}</span>
+                        <strong>${names[num]}</strong>
+                    </a>
+                `).join('');
+                log.innerText = `[Sistem]: ${keys.length} bölüm başarıyla yüklendi.`;
+            } catch (err) {
+                log.innerText = "[Hata]: Bağlantı kurulamadı. Lütfen JSON dosyasını kontrol edin.";
+                log.style.color = "#ff4d4d";
+            }
+        }
+        init();
+    </script>
+</body>
+</html>
